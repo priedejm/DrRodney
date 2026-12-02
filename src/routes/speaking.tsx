@@ -5,6 +5,7 @@ import { SpeakingInquiryForm } from "../components/site/forms";
 import { BgVideo } from "../components/site/BgVideo";
 import { useContent, useImage, useVideo } from "@/cms/SiteData";
 import { Rich, Paras } from "@/cms/Rich";
+import { photoClass } from "@/cms/photo";
 
 export const Route = createFileRoute("/speaking")({
   head: () => ({
@@ -32,6 +33,7 @@ function SpeakingPage() {
   const c = useContent().speaking;
   const video = useVideo("speaking-hero-video");
   const speakerPhoto = useImage("speaking-booking-photo");
+  const ph = c.photos.booking;
 
   return (
     <>
@@ -157,9 +159,10 @@ function SpeakingPage() {
         <div className="relative min-h-[400px] overflow-hidden bg-[var(--ink)] lg:min-h-full">
           <img
             src={speakerPhoto}
-            alt="Dr. Rodney Andrews speaking at an event"
-            className="absolute inset-0 h-full w-full object-cover grayscale"
+            alt={ph.alt}
+            className={photoClass(ph, "absolute inset-0 h-full w-full")}
             loading="lazy"
+            decoding="async"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[var(--ink)]/60 to-transparent" />
         </div>

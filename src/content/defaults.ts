@@ -132,6 +132,21 @@ export const DEFAULTS = {
       generalEyebrow: "General Inquiries",
       generalTitle: "Everything Else",
     },
+
+    photos: {
+      podcast: {
+        color: false,
+        showWholePhoto: false,
+        focus: "center",
+        alt: "Dr. Rodney Andrews at the podcast microphone",
+      },
+      speaker: {
+        color: false,
+        showWholePhoto: false,
+        focus: "center",
+        alt: "Dr. Rodney Andrews speaking",
+      },
+    },
   },
 
   about: {
@@ -151,48 +166,56 @@ export const DEFAULTS = {
           photo: "",
           caption: "",
           showWholePhoto: false,
+          color: false,
         },
         {
           text: "Long before earning professional titles and accolades, Rodney was building businesses. As a young entrepreneur, he began by mowing lawns throughout his community, eventually transforming a modest side venture into a successful lawn care company with employees working under his leadership. Years later, after strategically growing and selling the business, he used the proceeds to purchase a convenience store for his father - a reflection of both his business acumen and deep commitment to family.",
           photo: "static:youngPicture",
           caption: "Family - Hillsborough, NC",
           showWholePhoto: true,
+          color: false,
         },
         {
           text: "A pivotal moment in Rodney's journey came with his acceptance to Duke University. While pursuing his education, he simultaneously entered the world of luxury sales, where his natural talent for communication, leadership, and relationship building quickly distinguished him from his peers. Rising from an entry-level position to the top ranks of the organization within months, he became one of the company's highest-performing sales professionals. His success led to responsibilities beyond personal production - he was entrusted with training new sales representatives, developing sales strategies, and mentoring future leaders within the organization.",
           photo: "",
           caption: "",
           showWholePhoto: false,
+          color: false,
         },
         {
           text: "Yet despite achieving remarkable professional success, Rodney felt called toward a greater purpose - one centered on service, impact, and improving the lives of others. At the age of 40, while balancing the responsibilities of marriage and raising a teenage son, he made the courageous decision to pursue a career in healthcare. He was accepted into the Medical University of South Carolina, embarking on an entirely new chapter of life.",
           photo: "static:graduationWide",
           caption: "Duke University",
           showWholePhoto: false,
+          color: false,
         },
         {
           text: "The journey was demanding. During a period marked by the unprecedented challenges of the COVID-19 pandemic, Rodney navigated rigorous academic requirements, clinical rotations, and long nights of study while remaining devoted to his family. It was a season defined by sacrifice, resilience, and an unwavering belief that meaningful work often requires extraordinary commitment.",
           photo: "",
           caption: "",
           showWholePhoto: false,
+          color: false,
         },
         {
           text: "That commitment culminated in the achievement of multiple advanced credentials, earning him the distinction of Dr. Rodney Andrews, DNP, AGNP-BC, PMHNP. Following graduation, he trained under the respected mentorship of Dr. Eric Bolster, gaining extensive experience in a high-volume clinical environment that sharpened both his clinical expertise and operational leadership. There, he developed a comprehensive understanding of patient care while further refining the business instincts that had shaped his career from the beginning.",
           photo: "static:graduationFamily",
           caption: "Medical University of South Carolina",
           showWholePhoto: false,
+          color: false,
         },
         {
           text: "Driven by a vision to redefine healthcare through personalized, relationship-centered medicine, Dr. Andrews founded Charleston Medicine and Behavioral Health - a concierge-style practice dedicated to delivering exceptional physical and mental healthcare. The practice quickly exceeded expectations, generating more than $1 million in revenue during its first year of operation and establishing itself as a premier destination for comprehensive, patient-focused care.",
           photo: "",
           caption: "",
           showWholePhoto: false,
+          color: false,
         },
         {
           text: "Today, Dr. Andrews continues to practice clinically in Charleston. Beyond clinical practice, he is an author, podcast host, entrepreneur, and sought-after speaker whose insights on healthcare, business, leadership, and personal growth have reached audiences across the United States. Whether writing his next book, recording a podcast episode, or speaking from the stage, he remains guided by the principles that shaped his journey from the beginning: excellence, integrity, compassion, and service.",
           photo: "static:graduationMascot",
           caption: "Commencement",
           showWholePhoto: true,
+          color: false,
         },
       ],
     },
@@ -209,6 +232,15 @@ export const DEFAULTS = {
       title: "Book Dr. Andrews to speak.",
       body: "Keynote, conference, and corporate inquiries welcome - adapted to your audience.",
       ctaLabel: "Inquire About Speaking",
+    },
+
+    photos: {
+      hero: {
+        color: false,
+        showWholePhoto: false,
+        focus: "center",
+        alt: "Dr. Rodney Andrews",
+      },
     },
   },
 
@@ -270,6 +302,15 @@ export const DEFAULTS = {
       buyLabel: "Buy the Book",
       buyUrl: "",
     },
+
+    photos: {
+      cover: {
+        color: true,
+        showWholePhoto: true,
+        focus: "center",
+        alt: "The Bespoke Life book cover",
+      },
+    },
   },
 
   podcast: {
@@ -293,6 +334,15 @@ export const DEFAULTS = {
       eyebrow: "Newsletter",
       title: "Join the mailing list.",
       body: "Stay up to date on new episodes, speaking events, book releases, and more.",
+    },
+
+    photos: {
+      hero: {
+        color: false,
+        showWholePhoto: false,
+        focus: "center",
+        alt: "Dr. Rodney Andrews in the podcast studio",
+      },
     },
   },
 
@@ -363,6 +413,15 @@ export const DEFAULTS = {
       eyebrow: "Booking",
       title: "Book Dr. Andrews.",
       body: "Provide your name, email, and a detailed message outlining your speaking engagement request - event location, date, topics of interest, audience type, and any additional context that will help us understand your needs.",
+    },
+
+    photos: {
+      booking: {
+        color: false,
+        showWholePhoto: false,
+        focus: "center",
+        alt: "Dr. Rodney Andrews speaking at an event",
+      },
     },
   },
 

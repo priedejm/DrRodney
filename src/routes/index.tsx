@@ -5,6 +5,7 @@ import { Reveal } from "../components/site/Reveal";
 import { BgVideo } from "../components/site/BgVideo";
 import { useContent, useImage, useVideo } from "@/cms/SiteData";
 import { Rich } from "@/cms/Rich";
+import { photoClass } from "@/cms/photo";
 import { SmartLink } from "@/cms/SmartLink";
 
 export const Route = createFileRoute("/")({
@@ -33,6 +34,7 @@ function HomePage() {
   const heroVideo = useVideo("home-hero-video");
   const podcastHeadshot = useImage("home-podcast-photo");
   const speakerPhoto = useImage("home-speaker-photo");
+  const ph = c.photos;
 
   return (
     <>
@@ -234,9 +236,10 @@ function HomePage() {
             <div className="aspect-[3/4] overflow-hidden rounded-2xl bg-[var(--ink)]">
               <img
                 src={podcastHeadshot}
-                alt="Dr. Rodney Andrews at the podcast microphone"
-                className="h-full w-full object-cover grayscale"
+                alt={ph.podcast.alt}
+                className={photoClass(ph.podcast)}
                 loading="lazy"
+                decoding="async"
               />
             </div>
           </Reveal>
@@ -256,9 +259,10 @@ function HomePage() {
       <section className="relative h-[60vh] overflow-hidden bg-[var(--ink)]">
         <img
           src={speakerPhoto}
-          alt="Dr. Rodney Andrews speaking"
-          className="absolute inset-0 h-full w-full object-cover opacity-60 grayscale"
+          alt={ph.speaker.alt}
+          className={photoClass(ph.speaker, "absolute inset-0 h-full w-full opacity-60")}
           loading="lazy"
+          decoding="async"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[var(--ink)] via-transparent to-[var(--ink)]/40" />
       </section>

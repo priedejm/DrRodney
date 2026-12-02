@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Reveal } from "../components/site/Reveal";
 import { CTAButton, H2, H3, Section, Eyebrow, GoldRule } from "../components/site/primitives";
-import { useContent } from "@/cms/SiteData";
+import { useContent, useImage } from "@/cms/SiteData";
 import { Rich } from "@/cms/Rich";
 import { safeHref } from "@/cms/SmartLink";
+import { photoClass } from "@/cms/photo";
 
 export const Route = createFileRoute("/books")({
   head: () => ({
@@ -29,6 +30,8 @@ const num = (i: number) => String(i + 1).padStart(2, "0");
 
 function BooksPage() {
   const c = useContent().books;
+  const cover = useImage("books-cover-photo");
+  const ph = c.photos.cover;
   const buyUrl = c.purchase.buyUrl.trim();
   const buyHref = buyUrl ? safeHref(buyUrl) : "";
   const buyExternal = /^https?:\/\//i.test(buyHref);
@@ -37,7 +40,7 @@ function BooksPage() {
     <>
       {/* HERO — no reveal, already in viewport on load */}
       <Section surface="navy">
-        <div className="max-w-3xl">
+        <div className={cover ? "grid items-center gap-16 lg:grid-cols-[1.2fr_1fr] lg:gap-24" : "max-w-3xl"}>
           <div>
             <Eyebrow tone="gold">{c.hero.eyebrow}</Eyebrow>
             <h1 className="font-serif font-light leading-[0.95] tracking-[-0.02em] text-white text-[clamp(3rem,7vw,6rem)]">
@@ -62,6 +65,11 @@ function BooksPage() {
               </div>
             )}
           </div>
+          {cover && (
+            <div className="mx-auto aspect-[2/3] w-full max-w-sm overflow-hidden">
+              <img src={cover} alt={ph.alt} decoding="async" className={photoClass(ph)} />
+            </div>
+          )}
         </div>
       </Section>
 

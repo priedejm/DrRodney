@@ -3,6 +3,7 @@ import { Reveal } from "../components/site/Reveal";
 import { CTAButton, H1, H3, Section, Eyebrow, GoldRule } from "../components/site/primitives";
 import { useContent, useImage, resolveImage } from "@/cms/SiteData";
 import { Rich } from "@/cms/Rich";
+import { photoClass } from "@/cms/photo";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -27,6 +28,7 @@ export const Route = createFileRoute("/about")({
 function AboutPage() {
   const c = useContent().about;
   const heroPhoto = useImage("about-hero-photo");
+  const ph = c.photos.hero;
   const credentials = c.credentials.filter((x) => x.trim());
 
   return (
@@ -49,7 +51,7 @@ function AboutPage() {
             <p className="mt-10 max-w-lg text-[15px] leading-[1.85] text-white/75">{c.hero.body}</p>
           </div>
           <div className="aspect-[3/4] overflow-hidden bg-[var(--charcoal)]">
-            <img src={heroPhoto} alt="Dr. Rodney Andrews" className="h-full w-full object-cover grayscale" />
+            <img src={heroPhoto} alt={ph.alt} decoding="async" className={photoClass(ph)} />
           </div>
         </div>
       </Section>
@@ -82,8 +84,9 @@ function AboutPage() {
                         <img
                           src={src}
                           alt={p.caption || "Dr. Rodney Andrews"}
-                          className={`h-full w-full grayscale ${p.showWholePhoto ? "object-contain" : "object-cover"}`}
+                          className={photoClass(p)}
                           loading="lazy"
+                          decoding="async"
                         />
                       </div>
                       {p.caption && (

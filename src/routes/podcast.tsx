@@ -4,6 +4,7 @@ import { H1, H2, Section, Eyebrow, GoldRule } from "../components/site/primitive
 import { MailingListForm } from "../components/site/forms";
 import { useContent, useImage } from "@/cms/SiteData";
 import { Rich, Paras } from "@/cms/Rich";
+import { photoClass } from "@/cms/photo";
 
 export const Route = createFileRoute("/podcast")({
   head: () => ({
@@ -28,6 +29,7 @@ export const Route = createFileRoute("/podcast")({
 function PodcastPage() {
   const c = useContent().podcast;
   const photo = useImage("podcast-hero-photo");
+  const ph = c.photos.hero;
 
   return (
     <>
@@ -50,8 +52,9 @@ function PodcastPage() {
           <div className="aspect-[4/5] overflow-hidden bg-[var(--charcoal)]">
             <img
               src={photo}
-              alt="Dr. Rodney Andrews in the podcast studio"
-              className="h-full w-full object-cover grayscale"
+              alt={ph.alt}
+              decoding="async"
+              className={photoClass(ph)}
             />
           </div>
         </div>

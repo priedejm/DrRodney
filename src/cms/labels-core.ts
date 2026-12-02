@@ -23,6 +23,8 @@ export type LabelConfig = {
   fields: Record<string, string>;
   /** Extra help under a field, same lookup as `fields`. */
   hints?: Record<string, string>;
+  /** Fields that are a pick-one dropdown instead of free text; same lookup as `fields`. */
+  choices?: Record<string, { value: string; label: string }[]>;
   /** Keys that always get a multi-line box. */
   long: string[];
   /** What one item in a list is called, by list path ("team.members" -> "Team member"). */

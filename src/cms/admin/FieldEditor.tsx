@@ -1,13 +1,14 @@
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { ArrowDown, ArrowUp, ImagePlus, Plus, RotateCcw, Trash2, X } from "lucide-react";
+import { ImagePlus, Plus, RotateCcw, Trash2, X } from "lucide-react";
+import { ReorderBar, ReorderHelp, useClickReorder } from "./reorder";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { blankOf, isPlainObject } from "../merge";
 import { api } from "../api";
-import { fieldHint, fieldLabel, isLong, itemNoun, type LabelConfig, type Path } from "../labels-core";
+import { fieldHint, fieldLabel, isLong, itemNoun, normPath, type LabelConfig, type Path } from "../labels-core";
 
 export type EditorCtx = {
   cfg: LabelConfig;
@@ -45,6 +46,25 @@ export function FieldEditor({ path, value, def, onChange, ctx }: Props) {
     return (
       <Field label={label} hint={hint}>
         <ImageField value={value} def={typeof def === "string" ? def : ""} onChange={onChange} ctx={ctx} />
+      </Field>
+    );
+  }
+
+  const choices = ctx.cfg.choices?.[normPath(path)] ?? ctx.cfg.choices?.[key];
+  if (choices && typeof value === "string") {
+    return (
+      <Field label={label} hint={hint}>
+        <select
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="h-9 w-full rounded-md border border-navy/15 bg-white px-3 text-sm text-navy"
+        >
+          {choices.map((c) => (
+            <option key={c.value} value={c.value}>
+              {c.label}
+            </option>
+          ))}
+        </select>
       </Field>
     );
   }
@@ -167,20 +187,24 @@ function ListEditor({ path, value, def, onChange, ctx }: Props & { value: unknow
   const simple = typeof tpl !== "object" || tpl === null;
   const [openIdx, setOpenIdx] = useState<number | null>(null);
 
-  const move = (i: number, dir: -1 | 1) => {
-    const j = i + dir;
-    if (j < 0 || j >= value.length) return;
-    const next = [...value];
-    [next[i], next[j]] = [next[j], next[i]];
-    onChange(next);
-    if (openIdx === i) setOpenIdx(j);
-  };
+  const reorder = useClickReorder({
+    ids: value.map((_, k) => String(k)),
+    onReorder: (nextIds) => {
+      const next = nextIds.map((k) => value[Number(k)]);
+      if (openIdx !== null) setOpenIdx(nextIds.indexOf(String(openIdx)));
+      onChange(next);
+    },
+  });
+  const rowStyle = (i: number) =>
+    reorder.selectedId === String(i) ? "ring-4 ring-blue-500 bg-blue-50" : reorder.selecting ? "ring-2 ring-green-400" : "";
   const remove = (i: number) => {
+    reorder.cancel();
     if (!simple && !window.confirm(`Remove this ${noun.toLowerCase()}? (Nothing is final until you press Save.)`)) return;
     onChange(value.filter((_, k) => k !== i));
     setOpenIdx(null);
   };
   const add = () => {
+    reorder.cancel();
     onChange([...value, blankOf(tpl)]);
     setOpenIdx(value.length);
   };
@@ -188,19 +212,11 @@ function ListEditor({ path, value, def, onChange, ctx }: Props & { value: unknow
 
   const controls = (i: number) => (
     <div className="flex shrink-0 items-center">
-      <Button type="button" variant="ghost" size="icon" title="Move up" disabled={i === 0} onClick={(e) => (e.preventDefault(), move(i, -1))}>
-        <ArrowUp className="size-4" />
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        title="Move down"
-        disabled={i === value.length - 1}
-        onClick={(e) => (e.preventDefault(), move(i, 1))}
-      >
-        <ArrowDown className="size-4" />
-      </Button>
+      {value.length > 1 && (
+        <Button type="button" variant="ghost" size="sm" onClick={(e) => (e.preventDefault(), reorder.click(String(i)))}>
+          {reorder.selectedId === String(i) ? "Selected" : reorder.selecting ? "Place here" : "Move"}
+        </Button>
+      )}
       <Button
         type="button"
         variant="ghost"
@@ -216,9 +232,20 @@ function ListEditor({ path, value, def, onChange, ctx }: Props & { value: unknow
 
   return (
     <div className="space-y-2">
+      {value.length > 1 && (
+        <ReorderBar
+          selecting={reorder.selecting}
+          count={value.length}
+          noun={simple ? "lines" : `${noun.toLowerCase()}s`}
+          saving={false}
+          mode={reorder.mode}
+          setMode={reorder.setMode}
+          onCancel={reorder.cancel}
+        />
+      )}
       {value.map((item, i) =>
         simple ? (
-          <div key={i} className="flex items-center gap-1">
+          <div key={i} className={`flex items-center gap-1 rounded-lg ${rowStyle(i)}`}>
             {typeof item === "string" && (item.length > 90 ? (
               <Textarea value={item} rows={3} onChange={(e) => onChange(value.map((v, k) => (k === i ? e.target.value : v)))} className="bg-white" />
             ) : (
@@ -227,12 +254,12 @@ function ListEditor({ path, value, def, onChange, ctx }: Props & { value: unknow
             {controls(i)}
           </div>
         ) : (
-          <div key={i} className="rounded-xl border border-navy/15 bg-white">
+          <div key={i} className={`rounded-xl border border-navy/15 bg-white ${rowStyle(i)}`}>
             <div className="flex items-center gap-2 pl-4">
               <button
                 type="button"
                 className="flex min-w-0 flex-1 items-center gap-2 py-3 text-left text-sm"
-                onClick={() => setOpenIdx(openIdx === i ? null : i)}
+                onClick={() => (reorder.selecting ? reorder.click(String(i)) : setOpenIdx(openIdx === i ? null : i))}
               >
                 <span className="shrink-0 font-medium text-navy">
                   {noun} {i + 1}
@@ -259,6 +286,7 @@ function ListEditor({ path, value, def, onChange, ctx }: Props & { value: unknow
       <Button type="button" variant="outline" size="sm" onClick={add} className="mt-1">
         <Plus className="size-4" /> Add {simple ? "line" : noun.toLowerCase()}
       </Button>
+      {value.length > 1 && <ReorderHelp saveNote="Press Save to publish the new order." />}
     </div>
   );
 }

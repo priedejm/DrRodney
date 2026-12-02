@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, ArrowRight, EyeOff, RotateCcw, Trash2, Upload } from "lucide-react";
+import { ArrowDownToLine, ArrowUpToLine, EyeOff, RotateCcw, Trash2, Upload } from "lucide-react";
+import { ReorderBar, ReorderHelp, useClickReorder } from "./reorder";
 import { Button } from "@/components/ui/button";
 import { api } from "../api";
 import { composeList, composeSingle, composeVideo } from "../compose";
@@ -157,15 +158,19 @@ function SingleSlot({
     ) : null;
   } else {
     const item = composeSingle(def, server);
-    previewEl = <img src={item.url} alt="" className="max-h-64 w-full rounded-lg bg-cream object-contain" />;
+    previewEl = item.url ? (
+      <img src={item.url} alt="" className="max-h-64 w-full rounded-lg bg-cream object-contain" />
+    ) : (
+      <div className="flex h-40 items-center justify-center rounded-lg bg-cream text-sm text-navy/55">No image yet</div>
+    );
   }
 
   const revert = async () => {
-    if (!window.confirm("Remove your upload and go back to the original?")) return;
+    if (!window.confirm(def.type === "single" && !def.fallback ? "Remove this photo?" : "Remove your upload and go back to the original?")) return;
     setBusy(true);
     try {
       for (const u of uploads) await api.deleteMedia(u.url);
-      toast.success("Back to the original.");
+      toast.success(def.type === "single" && !def.fallback ? "Photo removed." : "Back to the original.");
     } catch (e) {
       toast.error((e as Error).message);
     } finally {
@@ -178,7 +183,7 @@ function SingleSlot({
     <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div>
         {previewEl}
-        <p className="mt-2 text-xs text-navy/55">{uploaded ? `Your upload: ${uploads[uploads.length - 1].name}` : "Original (built into the site)"}</p>
+        <p className="mt-2 text-xs text-navy/55">{uploaded ? `Your upload: ${uploads[uploads.length - 1].name}` : def.type === "single" && !def.fallback ? "Nothing uploaded yet" : "Original (built into the site)"}</p>
       </div>
       <DropZone onFiles={up.upload} disabled={up.progress !== null}>
         {up.picker(false)}
@@ -187,11 +192,11 @@ function SingleSlot({
           <div className="flex flex-wrap gap-2">
             <Button type="button" onClick={up.open} disabled={up.progress !== null || busy} className={ACCENT_BTN}>
               <Upload className="size-4" />
-              {up.progress !== null ? `Uploading ${Math.round(up.progress * 100)}%` : `Replace ${isVideo ? "video" : "photo"}`}
+              {up.progress !== null ? `Uploading ${Math.round(up.progress * 100)}%` : (!isVideo && !def.fallback && !uploaded ? "Add photo" : `Replace ${isVideo ? "video" : "photo"}`)}
             </Button>
             {uploaded && (
               <Button type="button" variant="outline" onClick={revert} disabled={busy || up.progress !== null}>
-                <RotateCcw className="size-4" /> Use original
+                <RotateCcw className="size-4" /> {!isVideo && !def.fallback ? "Remove photo" : "Use original"}
               </Button>
             )}
           </div>
@@ -223,7 +228,15 @@ function ListSlot({
 }) {
   const up = useUploader(id, "image", refresh);
   const [busy, setBusy] = useState(false);
-  const items = composeList(def, server);
+  const baseItems = composeList(def, server);
+  // Shows the new order immediately while it saves; cleared once the server's copy is reloaded.
+  const [pending, setPending] = useState<string[] | null>(null);
+  const items = pending
+    ? [
+        ...pending.flatMap((pid) => baseItems.find((m) => m.id === pid) ?? []),
+        ...baseItems.filter((m) => !pending.includes(m.id)),
+      ]
+    : baseItems;
   const hidden = server?.hidden ?? [];
   const hiddenStatics = def.fallback.filter((f) => hidden.includes(`static_${f.key}`));
 
@@ -241,13 +254,20 @@ function ListSlot({
   };
 
   const ids = items.map((m) => m.id);
-  const move = (i: number, dir: -1 | 1) => {
-    const j = i + dir;
-    if (j < 0 || j >= ids.length) return;
-    const next = [...ids];
-    [next[i], next[j]] = [next[j], next[i]];
-    save(next, hidden);
+  const saveOrder = async (next: string[]) => {
+    setPending(next);
+    setBusy(true);
+    try {
+      await api.reorder(id, next, hidden);
+    } catch (e) {
+      toast.error(`Couldn't save the new order: ${(e as Error).message} The previous order was restored.`);
+    } finally {
+      setBusy(false);
+      await refresh(); // reloads the server order; on failure this is the revert
+      setPending(null);
+    }
   };
+  const reorder = useClickReorder({ ids, onReorder: saveOrder, disabled: busy });
   const removeItem = async (i: number) => {
     const m = items[i];
     if (m.source === "static") {
@@ -283,44 +303,99 @@ function ListSlot({
   return (
     <div className="space-y-4">
       {items.length === 0 && <p className="text-sm text-navy/60">No photos - this section is hidden on the site until you add one.</p>}
+      {items.length > 1 && (
+        <ReorderBar
+          selecting={reorder.selecting}
+          count={items.length}
+          noun="photos"
+          saving={busy}
+          mode={reorder.mode}
+          setMode={reorder.setMode}
+          onCancel={reorder.cancel}
+        />
+      )}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-        {items.map((m, i) => (
-          <figure key={m.id} className="overflow-hidden rounded-xl border border-navy/10 bg-cream">
-            <div className="relative aspect-[4/3]">
-              <img src={m.url} alt="" className="size-full object-cover" loading="lazy" />
-              <span className="absolute left-2 top-2 rounded-full bg-navy/80 px-2 py-0.5 text-[11px] text-white">{i + 1}</span>
-            </div>
-            <figcaption className="flex items-center justify-between gap-1 p-1.5">
-              <div className="flex">
-                <Button type="button" variant="ghost" size="icon" title="Move earlier" disabled={busy || i === 0} onClick={() => move(i, -1)}>
-                  <ArrowLeft className="size-4" />
-                </Button>
+        {items.map((m, i) => {
+          const selected = reorder.selectedId === m.id;
+          const target = reorder.selecting && !selected && !busy;
+          return (
+            <figure
+              key={m.id}
+              role="button"
+              tabIndex={0}
+              aria-pressed={selected}
+              onClick={() => reorder.click(m.id)}
+              onKeyDown={(e) => {
+                if (e.target !== e.currentTarget) return;
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  reorder.click(m.id);
+                }
+              }}
+              className={`group relative cursor-pointer rounded-xl border border-navy/10 bg-cream transition-transform ${
+                selected ? "z-10 scale-[1.02] ring-4 ring-blue-500" : target ? "ring-2 ring-green-400" : ""
+              }`}
+            >
+              <div className="relative aspect-[4/3] overflow-hidden rounded-t-xl">
+                <img src={m.url} alt="" className="size-full object-cover" loading="lazy" draggable={false} />
+                <span
+                  className={`absolute left-2 top-2 rounded-full px-2 py-0.5 text-[11px] ${
+                    selected ? "bg-blue-500 text-white" : "bg-white/90 text-navy"
+                  }`}
+                >
+                  {i + 1}
+                </span>
+                {selected && (
+                  <>
+                    <div className="pointer-events-none absolute inset-0 bg-blue-500/20" />
+                    <span className="absolute right-2 top-2 rounded-full bg-blue-500 px-2 py-0.5 text-[11px] font-medium text-white">
+                      Selected
+                    </span>
+                    <div className="absolute inset-x-2 bottom-2 flex justify-between gap-1">
+                      <button
+                        type="button"
+                        className="flex items-center gap-1 rounded bg-white/90 px-1.5 py-0.5 text-[11px] text-navy hover:bg-white"
+                        onClick={(e) => (e.stopPropagation(), reorder.toEdge("top"))}
+                      >
+                        <ArrowUpToLine className="size-3" /> First
+                      </button>
+                      <button
+                        type="button"
+                        className="flex items-center gap-1 rounded bg-white/90 px-1.5 py-0.5 text-[11px] text-navy hover:bg-white"
+                        onClick={(e) => (e.stopPropagation(), reorder.toEdge("bottom"))}
+                      >
+                        <ArrowDownToLine className="size-3" /> Last
+                      </button>
+                    </div>
+                  </>
+                )}
+                {target && (
+                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-green-500/10 opacity-0 transition-opacity group-hover:opacity-100">
+                    <span className="rounded-full bg-green-500 px-2 py-0.5 text-[11px] font-medium text-white">Click to place</span>
+                  </div>
+                )}
+              </div>
+              <figcaption className="flex items-center justify-end gap-1 p-1.5">
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
-                  title="Move later"
-                  disabled={busy || i === items.length - 1}
-                  onClick={() => move(i, 1)}
+                  disabled={busy}
+                  title={m.source === "static" ? "Hide this original" : "Delete"}
+                  className="text-red-600 hover:text-red-700"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    removeItem(i);
+                  }}
                 >
-                  <ArrowRight className="size-4" />
+                  {m.source === "static" ? <EyeOff className="size-4" /> : <Trash2 className="size-4" />}
                 </Button>
-              </div>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                disabled={busy}
-                title={m.source === "static" ? "Hide this original" : "Delete"}
-                className="text-red-600 hover:text-red-700"
-                onClick={() => removeItem(i)}
-              >
-                {m.source === "static" ? <EyeOff className="size-4" /> : <Trash2 className="size-4" />}
-              </Button>
-            </figcaption>
-          </figure>
-        ))}
+              </figcaption>
+            </figure>
+          );
+        })}
       </div>
+      {items.length > 1 && <ReorderHelp saveNote="The new order is saved automatically." />}
 
       <DropZone onFiles={up.upload} disabled={up.progress !== null}>
         {up.picker(true)}

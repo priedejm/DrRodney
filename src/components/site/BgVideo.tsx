@@ -17,6 +17,7 @@ export function BgVideo({
       key={`${src.webm ?? ""}|${src.mp4 ?? ""}`}
       autoPlay
       muted
+      preload="metadata"
       loop
       playsInline
       className={className}

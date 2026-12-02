@@ -16,6 +16,7 @@ return [
     'home-podcast-photo' => 'single',
     'home-speaker-photo' => 'single',
     'about-hero-photo' => 'single',
+    'books-cover-photo' => 'single',
     'podcast-hero-photo' => 'single',
     'speaking-hero-video' => 'video',
     'speaking-booking-photo' => 'single',

@@ -34,8 +34,8 @@ export const STATIC_IMAGES: Record<string, string> = {
   graduationMascot,
 };
 
-const PHOTO_HINT = "JPG, PNG or WebP. Shown in black & white on the site.";
-const PORTRAIT_HINT = "Portrait (taller than wide) photos work best. Shown in black & white on the site.";
+const PHOTO_HINT = "JPG, PNG or WebP. Black & white by default; color and cropping are set under Text & Content -> Photos.";
+const PORTRAIT_HINT = "Portrait (taller than wide) photos work best. Black & white by default; color and cropping are set under Text & Content -> Photos.";
 const VIDEO_HINT = "MP4 or WebM, muted background loop. Keep it short (10-30s) and under ~40MB so it loads fast.";
 
 export const MEDIA_SLOTS = {
@@ -58,7 +58,7 @@ export const MEDIA_SLOTS = {
     group: "Home",
     type: "single",
     label: "Wide speaking photo (between Podcast and the values banner)",
-    hint: "Landscape photos around 2000px wide work best. Shown darkened and in black & white.",
+    hint: "Landscape photos around 2000px wide work best. Shown darkened. Black & white by default; change it under Text & Content -> Home -> Photos.",
     fallback: speakerPhoto,
   },
 
@@ -69,6 +69,15 @@ export const MEDIA_SLOTS = {
     label: "Portrait at the top of the page",
     hint: PORTRAIT_HINT + " The photos inside the biography are edited with each paragraph under Text & Content.",
     fallback: graduationClose,
+  },
+
+  // Books
+  "books-cover-photo": {
+    group: "Books",
+    type: "single",
+    label: "Book cover (top of the Books page)",
+    hint: "Optional. A portrait (taller than wide) image of the cover works best. The section is hidden until you add one. Color and cropping are set under Text & Content -> Books -> Photos.",
+    fallback: "",
   },
 
   // Podcast
